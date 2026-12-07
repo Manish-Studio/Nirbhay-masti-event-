@@ -16,7 +16,11 @@ function getShortestDelta(index: number, activeIndex: number, total: number): nu
   return delta;
 }
 
-export function MascotGallery() {
+interface MascotGalleryProps {
+  onEnquireForMascot?: (mascot: MascotPreviewSlot) => void;
+}
+
+export function MascotGallery({ onEnquireForMascot }: MascotGalleryProps) {
   const total = MASCOT_GALLERY_SLOTS.length;
   const stageRef = useRef<HTMLDivElement | null>(null);
 
@@ -189,7 +193,14 @@ export function MascotGallery() {
   };
 
   const handlePlanEventFromModal = () => {
+    const chosenMascot = selectedMascot;
     setSelectedMascot(null);
+
+    if (chosenMascot && onEnquireForMascot) {
+      onEnquireForMascot(chosenMascot);
+      return;
+    }
+
     const contactSection = document.getElementById('contact');
     if (contactSection) {
       contactSection.scrollIntoView({

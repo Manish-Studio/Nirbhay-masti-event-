@@ -359,8 +359,9 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
 
 export const CONTACT_PLACEHOLDERS = {
   location: 'Kosi Kalan, Mathura, Uttar Pradesh, India',
+  businessEmail: 'works.nirbhay@gmail.com',
   phonePlaceholder: 'Phone number will be added here',
-  emailPlaceholder: 'Email address will be added here',
+  emailPlaceholder: 'works.nirbhay@gmail.com',
   whatsappPlaceholder: 'WhatsApp contact will be added here',
 };
 

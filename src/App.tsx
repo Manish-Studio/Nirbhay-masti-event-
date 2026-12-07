@@ -11,11 +11,13 @@ import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { MascotGallery } from './components/MascotGallery';
 import { Services } from './components/Services';
-import { ServiceItem } from './data/siteContent';
+import { MascotPreviewSlot, ServiceItem } from './data/siteContent';
 
 export default function App() {
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
   const [selectedEventType, setSelectedEventType] = useState<string>('');
+  const [selectedServiceName, setSelectedServiceName] = useState<string>('');
+  const [selectedMascotName, setSelectedMascotName] = useState<string>('');
 
   const scrollToSection = useCallback((href: string) => {
     const targetId = href.replace(/^#/, '');
@@ -28,10 +30,22 @@ export default function App() {
   const handleEnquireForService = useCallback(
     (serviceTitle: string) => {
       setSelectedEventType(serviceTitle);
+      setSelectedServiceName(serviceTitle);
       setActiveService(null);
       scrollToSection('#contact');
     },
     [scrollToSection]
+  );
+
+  const handleEnquireForMascot = useCallback(
+    (mascot: MascotPreviewSlot) => {
+      setSelectedMascotName(mascot.name);
+      if (!selectedEventType && mascot.suitableEvents.length > 0) {
+        setSelectedEventType(mascot.suitableEvents[0]);
+      }
+      scrollToSection('#contact');
+    },
+    [scrollToSection, selectedEventType]
   );
 
   const handleSelectServiceFromFooter = useCallback(
@@ -41,6 +55,11 @@ export default function App() {
     },
     [scrollToSection]
   );
+
+  const handleClearSelections = useCallback(() => {
+    setSelectedServiceName('');
+    setSelectedMascotName('');
+  }, []);
 
   return (
     <div className="min-h-screen bg-white text-[#1E1033]">
@@ -54,8 +73,13 @@ export default function App() {
           onEnquireForService={handleEnquireForService}
         />
         <About />
-        <MascotGallery />
-        <ContactSection selectedEventType={selectedEventType} />
+        <MascotGallery onEnquireForMascot={handleEnquireForMascot} />
+        <ContactSection
+          selectedEventType={selectedEventType}
+          selectedService={selectedServiceName}
+          selectedMascot={selectedMascotName}
+          onClearExternalSelections={handleClearSelections}
+        />
       </main>
 
       <Footer

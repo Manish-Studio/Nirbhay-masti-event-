@@ -92,8 +92,15 @@ export function Footer({
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-[#DDD6FE]">
               <li>{CONTACT_PLACEHOLDERS.location}</li>
+              <li>
+                <a
+                  href={`mailto:${CONTACT_PLACEHOLDERS.businessEmail}`}
+                  className="text-white/90 transition-colors duration-150 hover:text-[#FACC15]"
+                >
+                  {CONTACT_PLACEHOLDERS.businessEmail}
+                </a>
+              </li>
               <li className="text-white/65">{CONTACT_PLACEHOLDERS.phonePlaceholder}</li>
-              <li className="text-white/65">{CONTACT_PLACEHOLDERS.emailPlaceholder}</li>
             </ul>
 
             <div className="mt-5 border-t border-white/12 pt-4">
