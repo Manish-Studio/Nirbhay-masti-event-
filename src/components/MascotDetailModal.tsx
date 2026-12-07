@@ -5,12 +5,14 @@ import { MascotArtwork } from './MascotArtwork';
 
 interface MascotDetailModalProps {
   mascot: MascotPreviewSlot | null;
+  prefersReducedMotion?: boolean;
   onClose: () => void;
   onPlanEvent: () => void;
 }
 
 export function MascotDetailModal({
   mascot,
+  prefersReducedMotion = false,
   onClose,
   onPlanEvent,
 }: MascotDetailModalProps) {
@@ -71,7 +73,11 @@ export function MascotDetailModal({
 
         {/* Mascot Preview Visual */}
         <div className="mt-5">
-          <MascotArtwork slot={mascot} size="modal" />
+          <MascotArtwork
+            slot={mascot}
+            size="modal"
+            isDancing={!prefersReducedMotion}
+          />
         </div>
 
         {/* Character Description */}

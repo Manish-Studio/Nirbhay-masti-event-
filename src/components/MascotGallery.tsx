@@ -398,7 +398,11 @@ export function MascotGallery() {
                         : 'border-white/25 shadow-lg shadow-[#0E0421]/35 hover:border-[#FACC15]/70'
                     }`}
                   >
-                    <MascotArtwork slot={slot} size="card" />
+                    <MascotArtwork
+                      slot={slot}
+                      size="card"
+                      isDancing={isActive && !selectedMascot && !prefersReducedMotion}
+                    />
 
                     <div className="mt-3.5 px-1 pb-1">
                       <p className="truncate text-xs font-medium text-[#6B5A87]">
@@ -503,6 +507,7 @@ export function MascotGallery() {
       {/* Mascot Detail Popup */}
       <MascotDetailModal
         mascot={selectedMascot}
+        prefersReducedMotion={prefersReducedMotion}
         onClose={() => setSelectedMascot(null)}
         onPlanEvent={handlePlanEventFromModal}
       />
