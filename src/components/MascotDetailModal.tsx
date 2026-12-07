@@ -77,6 +77,8 @@ export function MascotDetailModal({
             slot={mascot}
             size="modal"
             isDancing={!prefersReducedMotion}
+            priority
+            isActive
           />
         </div>
 

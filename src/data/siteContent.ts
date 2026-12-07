@@ -30,6 +30,8 @@ export type MascotIllustrationKey =
   | 'elephant'
   | 'bunny';
 
+export type MascotImageFit = 'auto' | 'contain' | 'cover';
+
 export interface MascotPreviewSlot {
   id: string;
   slotCode: string;
@@ -38,8 +40,22 @@ export interface MascotPreviewSlot {
   idealFor: string;
   accentTone: 'purple' | 'orange' | 'yellow';
   illustrationKey: MascotIllustrationKey;
-  /** Optional future real costume photo path — leave undefined to show the temporary illustration. */
+  /**
+   * Primary real costume photograph path (supports transparent PNG, WebP, or JPG).
+   * Example: '/images/mascots/friendly-lion.png'
+   * Leave undefined until actual costume photography is added.
+   */
   imageUrl?: string;
+  /** Optional WebP image path for progressive <picture> delivery alongside imageUrl. */
+  webpUrl?: string;
+  /** Descriptive accessible alt text used when a real mascot photograph is displayed. */
+  imageAlt: string;
+  /** 'auto' uses contain for transparent PNG cutouts and cover for JPG/WebP photos. */
+  imageFit?: MascotImageFit;
+  /** CSS object-position value (e.g. '50% 20%' keeps mascot faces framed cleanly). */
+  imagePosition?: string;
+  /** Centralized suggested local asset path for easy photo drop-in later. */
+  suggestedAssetPath: string;
   summary: string;
   suitableEvents: string[];
 }
@@ -195,6 +211,11 @@ export const ABOUT_CONTENT = {
   ],
 };
 
+/**
+ * Centralized mascot gallery configuration.
+ * To replace any temporary illustration with a real costume photo, place the image in
+ * `public/images/mascots/` and set `imageUrl` (and optional `webpUrl`) on the slot below.
+ */
 export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
   {
     id: 'mascot-slot-1',
@@ -204,6 +225,13 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     idealFor: 'Birthdays & Grand Openings',
     accentTone: 'orange',
     illustrationKey: 'lion',
+    imageUrl: undefined,
+    webpUrl: undefined,
+    imageAlt:
+      'Friendly Lion animal mascot costume character from Nirbhay Masti Events for birthday parties and grand openings',
+    imageFit: 'auto',
+    imagePosition: '50% 20%',
+    suggestedAssetPath: '/images/mascots/friendly-lion.png',
     summary:
       'A bold, welcoming lion costume character with a cheerful presence—great for lively venue entrances, crowd greetings, and upbeat celebration photos.',
     suitableEvents: [
@@ -220,6 +248,13 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     idealFor: 'Kids Parties & School Days',
     accentTone: 'purple',
     illustrationKey: 'panda',
+    imageUrl: undefined,
+    webpUrl: undefined,
+    imageAlt:
+      'Playful Panda animal mascot costume character from Nirbhay Masti Events for kids parties and school celebrations',
+    imageFit: 'auto',
+    imagePosition: '50% 20%',
+    suggestedAssetPath: '/images/mascots/playful-panda.png',
     summary:
       'An adorable, kid-favorite panda mascot costume that brings warm smiles, friendly high-fives, and joyful energy to family and campus gatherings.',
     suitableEvents: [
@@ -236,6 +271,13 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     idealFor: 'Weddings & Family Celebrations',
     accentTone: 'yellow',
     illustrationKey: 'teddy',
+    imageUrl: undefined,
+    webpUrl: undefined,
+    imageAlt:
+      'Cheerful Teddy classic mascot costume character from Nirbhay Masti Events for weddings and family celebrations',
+    imageFit: 'auto',
+    imagePosition: '50% 20%',
+    suggestedAssetPath: '/images/mascots/cheerful-teddy.png',
     summary:
       'A lovable teddy bear costume character suited for welcoming guests of every age, brightening family receptions, and posing for keepsake portraits.',
     suitableEvents: [
@@ -252,6 +294,13 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     idealFor: 'Birthday Themes & Fests',
     accentTone: 'orange',
     illustrationKey: 'hero',
+    imageUrl: undefined,
+    webpUrl: undefined,
+    imageAlt:
+      'Cartoon Hero mascot costume character from Nirbhay Masti Events for themed birthday parties and campus fests',
+    imageFit: 'auto',
+    imagePosition: '50% 20%',
+    suggestedAssetPath: '/images/mascots/cartoon-hero.png',
     summary:
       'An energetic cartoon hero costume character designed to excite kids and young audiences during themed birthday celebrations, school fests, and stage appearances.',
     suitableEvents: [
@@ -268,6 +317,13 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     idealFor: 'Baraat Welcomes & Festivals',
     accentTone: 'purple',
     illustrationKey: 'elephant',
+    imageUrl: undefined,
+    webpUrl: undefined,
+    imageAlt:
+      'Festive Elephant celebration mascot costume character from Nirbhay Masti Events for baraat welcomes and cultural festivals',
+    imageFit: 'auto',
+    imagePosition: '50% 20%',
+    suggestedAssetPath: '/images/mascots/festive-elephant.png',
     summary:
       'A joyful festive elephant mascot costume tailored for grand family welcomes, cultural programs, baraat gatherings, and neighborhood celebrations.',
     suitableEvents: [
@@ -284,6 +340,13 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     idealFor: 'Promotions & Public Events',
     accentTone: 'yellow',
     illustrationKey: 'bunny',
+    imageUrl: undefined,
+    webpUrl: undefined,
+    imageAlt:
+      'Party Bunny animal mascot costume character from Nirbhay Masti Events for promotions, grand openings, and public events',
+    imageFit: 'auto',
+    imagePosition: '50% 20%',
+    suggestedAssetPath: '/images/mascots/party-bunny.png',
     summary:
       'A bright, approachable bunny mascot costume that draws cheerful attention at store launches, promotional events, children’s parties, and community fairs.',
     suitableEvents: [

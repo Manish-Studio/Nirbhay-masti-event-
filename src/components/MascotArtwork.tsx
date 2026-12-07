@@ -1,10 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MascotIllustrationKey, MascotPreviewSlot } from '../data/siteContent';
 
 interface MascotArtworkProps {
   slot: MascotPreviewSlot;
   size?: 'card' | 'modal';
   isDancing?: boolean;
+  /** True for visible/adjacent carousel cards and modal previews to load eagerly. */
+  priority?: boolean;
+  /** True for the currently highlighted character to prioritize image decoding/fetching. */
+  isActive?: boolean;
+}
+
+type ImageLoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
+
+function resolveImageFit(slot: MascotPreviewSlot, src?: string): 'contain' | 'cover' {
+  if (slot.imageFit === 'contain' || slot.imageFit === 'cover') {
+    return slot.imageFit;
+  }
+
+  if (!src) return 'contain';
+
+  const cleanPath = src.split(/[?#]/)[0].toLowerCase();
+  if (cleanPath.endsWith('.png')) {
+    return 'contain';
+  }
+
+  return 'cover';
 }
 
 function CharacterSvg({ illustrationKey }: { illustrationKey: MascotIllustrationKey }) {
@@ -315,8 +336,31 @@ export function MascotArtwork({
   slot,
   size = 'card',
   isDancing = false,
+  priority = false,
+  isActive = false,
 }: MascotArtworkProps) {
-  const [imageFailed, setImageFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const primarySrc = slot.imageUrl?.trim() || slot.webpUrl?.trim() || '';
+  const hasPhotoSource = Boolean(primarySrc);
+
+  const [loadStatus, setLoadStatus] = useState<ImageLoadStatus>(
+    hasPhotoSource ? 'loading' : 'idle'
+  );
+
+  // Reset image status cleanly whenever centralized imageUrl or webpUrl changes
+  useEffect(() => {
+    if (!hasPhotoSource) {
+      setLoadStatus('idle');
+      return;
+    }
+
+    const img = imgRef.current;
+    if (img && img.complete) {
+      setLoadStatus(img.naturalWidth > 0 ? 'loaded' : 'error');
+    } else {
+      setLoadStatus('loading');
+    }
+  }, [hasPhotoSource, primarySrc, slot.webpUrl]);
 
   const stagePalette = {
     purple: {
@@ -333,7 +377,21 @@ export function MascotArtwork({
     },
   }[slot.accentTone];
 
-  const showRealImage = Boolean(slot.imageUrl) && !imageFailed;
+  const showPhoto = hasPhotoSource && loadStatus !== 'error';
+  const resolvedFit = resolveImageFit(slot, primarySrc);
+  const isCutout = resolvedFit === 'contain';
+  const objectPosition = isCutout
+    ? slot.imageFit === 'contain' && slot.imagePosition
+      ? slot.imagePosition
+      : '50% 100%'
+    : slot.imagePosition || '50% 20%';
+
+  const imgWidth = size === 'modal' ? 640 : 480;
+  const imgHeight = size === 'modal' ? 480 : 516;
+  const imgSizes =
+    size === 'modal'
+      ? '(max-width: 640px) 92vw, 460px'
+      : '(max-width: 640px) 228px, (max-width: 1024px) 260px, 284px';
 
   return (
     <div
@@ -341,51 +399,107 @@ export function MascotArtwork({
         size === 'modal' ? 'aspect-[4/3]' : 'aspect-[4/4.3]'
       } ${isDancing ? 'mascot-dancing' : ''}`}
     >
-      {showRealImage ? (
-        <img
-          src={slot.imageUrl}
-          alt={slot.name}
-          referrerPolicy="no-referrer"
-          onError={() => setImageFailed(true)}
-          className="mascot-photo-asset h-full w-full object-cover"
-        />
+      {/* Stage spotlight & pedestal backdrop (shown for illustrations and transparent PNG/WebP cutouts) */}
+      {(!showPhoto || isCutout) && (
+        <svg
+          viewBox="0 0 240 260"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        >
+          <defs>
+            <radialGradient id={`stage-halo-${slot.id}-${size}`} cx="50%" cy="84%" r="50%">
+              <stop offset="0%" stopColor={stagePalette.ring} stopOpacity="0.36" />
+              <stop offset="100%" stopColor="#1E0B3B" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <g className="mascot-stage-shadow">
+            <ellipse cx="120" cy="222" rx="92" ry="28" fill={`url(#stage-halo-${slot.id}-${size})`} />
+            <ellipse
+              cx="120"
+              cy="222"
+              rx="74"
+              ry="14"
+              fill="none"
+              stroke={stagePalette.ring}
+              strokeOpacity="0.45"
+              strokeWidth="1.75"
+            />
+          </g>
+        </svg>
+      )}
+
+      {showPhoto ? (
+        <div className="relative h-full w-full">
+          {/* Non-shifting loading placeholder until the photograph finishes decoding */}
+          {loadStatus === 'loading' && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 flex flex-col items-center justify-center bg-[#2E1065]/45 px-4 text-center"
+            >
+              <div className="h-12 w-12 rounded-full border-2 border-[#FACC15]/30 border-t-[#FACC15] motion-safe:animate-spin" />
+              <span className="mt-3 text-xs font-medium tracking-[0.01em] text-white/80">
+                Loading mascot photo...
+              </span>
+            </div>
+          )}
+
+          {/* Progressive <picture> supporting WebP, transparent PNG, and JPG costume photos */}
+          <picture className="block h-full w-full">
+            {slot.webpUrl && slot.imageUrl && slot.webpUrl !== slot.imageUrl && (
+              <source type="image/webp" srcSet={slot.webpUrl} sizes={imgSizes} />
+            )}
+            <img
+              ref={imgRef}
+              src={primarySrc}
+              alt={slot.imageAlt || slot.name}
+              width={imgWidth}
+              height={imgHeight}
+              sizes={imgSizes}
+              loading={priority ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchPriority={isActive ? 'high' : 'auto'}
+              draggable={false}
+              referrerPolicy="no-referrer"
+              onLoad={() => setLoadStatus('loaded')}
+              onError={() => setLoadStatus('error')}
+              style={{ objectPosition }}
+              className={`h-full w-full select-none transition-opacity duration-200 ${
+                loadStatus === 'loaded' ? 'opacity-100' : 'opacity-0'
+              } ${
+                isCutout
+                  ? 'mascot-photo-cutout object-contain p-3 pb-2 pt-6 drop-shadow-[0_14px_18px_rgba(14,4,33,0.55)]'
+                  : 'mascot-photo-framed object-cover'
+              }`}
+            />
+          </picture>
+
+          {/* Subtle edge framing scrim for full-bleed JPG photos so costume details stay crisp */}
+          {!isCutout && loadStatus === 'loaded' && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E0B3B]/45 via-transparent to-[#1E0B3B]/15"
+            />
+          )}
+
+          {/* Quiet slot code label on real photos */}
+          <div className="pointer-events-none absolute inset-x-3.5 top-3 flex items-center justify-between text-[11px] font-medium tracking-[0.01em] text-[#FDE68A] drop-shadow-xs">
+            <span>{slot.slotCode}</span>
+          </div>
+        </div>
       ) : (
         <div
           className="relative flex h-full w-full flex-col justify-between p-4"
           role="img"
-          aria-label={`Temporary mascot illustration for ${slot.name}`}
+          aria-label={slot.imageAlt || `Temporary mascot illustration for ${slot.name}`}
         >
-          {/* Stage spotlight & pedestal backdrop */}
-          <svg
-            viewBox="0 0 240 260"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-            aria-hidden="true"
-          >
-            <defs>
-              <radialGradient id={`stage-halo-${slot.id}-${size}`} cx="50%" cy="84%" r="50%">
-                <stop offset="0%" stopColor={stagePalette.ring} stopOpacity="0.34" />
-                <stop offset="100%" stopColor="#1E0B3B" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <g className="mascot-stage-shadow">
-              <ellipse cx="120" cy="222" rx="92" ry="28" fill={`url(#stage-halo-${slot.id}-${size})`} />
-              <ellipse
-                cx="120"
-                cy="222"
-                rx="74"
-                ry="14"
-                fill="none"
-                stroke={stagePalette.ring}
-                strokeOpacity="0.45"
-                strokeWidth="1.75"
-              />
-            </g>
-          </svg>
-
           {/* Header metadata line */}
           <div className="relative flex items-center justify-between text-[11px] font-medium tracking-[0.01em] text-[#FDE68A]">
             <span>{slot.slotCode}</span>
-            <span className="text-white/80">Temporary Illustration</span>
+            <span className="text-white/80">
+              {loadStatus === 'error'
+                ? 'Photo unavailable · Preview'
+                : 'Temporary Illustration'}
+            </span>
           </div>
 
           {/* Mascot costume character */}
@@ -395,7 +509,7 @@ export function MascotArtwork({
 
           {/* Bottom photo replacement label */}
           <div className="relative text-center text-[11px] font-medium tracking-[0.01em] text-white/75">
-            Photo slot ready for real costume image
+            Ready for PNG, WebP, or JPG costume photo
           </div>
         </div>
       )}

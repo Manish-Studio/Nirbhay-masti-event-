@@ -402,6 +402,8 @@ export function MascotGallery() {
                       slot={slot}
                       size="card"
                       isDancing={isActive && !selectedMascot && !prefersReducedMotion}
+                      priority={Math.abs(baseDelta) <= 1}
+                      isActive={isActive}
                     />
 
                     <div className="mt-3.5 px-1 pb-1">

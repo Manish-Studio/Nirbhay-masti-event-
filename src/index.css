@@ -131,16 +131,25 @@
 
 @keyframes mascot-photo-groove {
   0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+    transform: translate3d(0, 0, 0) rotate(-1.8deg);
   }
   25% {
-    transform: translate3d(0, -5px, 0) rotate(0deg);
+    transform: translate3d(0, -6px, 0) rotate(0deg);
   }
   50% {
-    transform: translate3d(0, 0, 0) rotate(1.5deg);
+    transform: translate3d(0, 0, 0) rotate(1.8deg);
   }
   75% {
-    transform: translate3d(0, -5px, 0) rotate(0deg);
+    transform: translate3d(0, -6px, 0) rotate(0deg);
+  }
+}
+
+@keyframes mascot-photo-framed-groove {
+  0%, 100% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.065) translate3d(0, -3px, 0);
   }
 }
 
@@ -211,9 +220,15 @@
   will-change: transform, opacity;
 }
 
-.mascot-dancing .mascot-photo-asset {
-  transform-origin: 50% 88%;
+.mascot-dancing .mascot-photo-cutout {
+  transform-origin: 50% 92%;
   animation: mascot-photo-groove 1.15s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mascot-dancing .mascot-photo-framed {
+  transform-origin: 50% 35%;
+  animation: mascot-photo-framed-groove 2.2s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -225,7 +240,8 @@
   .mascot-dancing .mascot-foot-left,
   .mascot-dancing .mascot-foot-right,
   .mascot-dancing .mascot-stage-shadow,
-  .mascot-dancing .mascot-photo-asset {
+  .mascot-dancing .mascot-photo-cutout,
+  .mascot-dancing .mascot-photo-framed {
     animation: none !important;
     will-change: auto;
   }
