@@ -22,6 +22,14 @@ export interface ServiceItem {
   artworkKey: ServiceArtworkKey;
 }
 
+export type MascotIllustrationKey =
+  | 'lion'
+  | 'panda'
+  | 'teddy'
+  | 'hero'
+  | 'elephant'
+  | 'bunny';
+
 export interface MascotPreviewSlot {
   id: string;
   slotCode: string;
@@ -29,6 +37,11 @@ export interface MascotPreviewSlot {
   characterType: string;
   idealFor: string;
   accentTone: 'purple' | 'orange' | 'yellow';
+  illustrationKey: MascotIllustrationKey;
+  /** Optional future real costume photo path — leave undefined to show the temporary illustration. */
+  imageUrl?: string;
+  summary: string;
+  suitableEvents: string[];
 }
 
 export const BRAND = {
@@ -190,6 +203,14 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     characterType: 'Animal Mascot',
     idealFor: 'Birthdays & Grand Openings',
     accentTone: 'orange',
+    illustrationKey: 'lion',
+    summary:
+      'A bold, welcoming lion costume character with a cheerful presence—great for lively venue entrances, crowd greetings, and upbeat celebration photos.',
+    suitableEvents: [
+      'Birthday Parties',
+      'Grand Openings & Public Events',
+      'School & College Events',
+    ],
   },
   {
     id: 'mascot-slot-2',
@@ -198,6 +219,14 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     characterType: 'Animal Mascot',
     idealFor: 'Kids Parties & School Days',
     accentTone: 'purple',
+    illustrationKey: 'panda',
+    summary:
+      'An adorable, kid-favorite panda mascot costume that brings warm smiles, friendly high-fives, and joyful energy to family and campus gatherings.',
+    suitableEvents: [
+      'Birthday Parties',
+      'School & College Events',
+      'Festivals & Special Occasions',
+    ],
   },
   {
     id: 'mascot-slot-3',
@@ -206,6 +235,14 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     characterType: 'Classic Character',
     idealFor: 'Weddings & Family Celebrations',
     accentTone: 'yellow',
+    illustrationKey: 'teddy',
+    summary:
+      'A lovable teddy bear costume character suited for welcoming guests of every age, brightening family receptions, and posing for keepsake portraits.',
+    suitableEvents: [
+      'Weddings & Family Celebrations',
+      'Birthday Parties',
+      'Festivals & Special Occasions',
+    ],
   },
   {
     id: 'mascot-slot-4',
@@ -214,6 +251,14 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     characterType: 'Cartoon Mascot',
     idealFor: 'Birthday Themes & Fests',
     accentTone: 'orange',
+    illustrationKey: 'hero',
+    summary:
+      'An energetic cartoon hero costume character designed to excite kids and young audiences during themed birthday celebrations, school fests, and stage appearances.',
+    suitableEvents: [
+      'Birthday Parties',
+      'School & College Events',
+      'Corporate Events & Promotions',
+    ],
   },
   {
     id: 'mascot-slot-5',
@@ -222,6 +267,14 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     characterType: 'Celebration Mascot',
     idealFor: 'Baraat Welcomes & Festivals',
     accentTone: 'purple',
+    illustrationKey: 'elephant',
+    summary:
+      'A joyful festive elephant mascot costume tailored for grand family welcomes, cultural programs, baraat gatherings, and neighborhood celebrations.',
+    suitableEvents: [
+      'Weddings & Family Celebrations',
+      'Festivals & Special Occasions',
+      'Grand Openings & Public Events',
+    ],
   },
   {
     id: 'mascot-slot-6',
@@ -230,6 +283,14 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     characterType: 'Animal Mascot',
     idealFor: 'Promotions & Public Events',
     accentTone: 'yellow',
+    illustrationKey: 'bunny',
+    summary:
+      'A bright, approachable bunny mascot costume that draws cheerful attention at store launches, promotional events, children’s parties, and community fairs.',
+    suitableEvents: [
+      'Corporate Events & Promotions',
+      'Grand Openings & Public Events',
+      'Birthday Parties',
+    ],
   },
 ];
 
