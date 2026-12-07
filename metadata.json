@@ -1,0 +1,8 @@
+{
+  "name": "Nirbhay Masti Events",
+  "description": "Har Celebration Mein Masti! Mascot dance performances and all-event entertainment based in Kosi Kalan, Mathura, Uttar Pradesh, India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

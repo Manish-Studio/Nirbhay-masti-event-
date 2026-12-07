@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-purple-950: #1E0B3B;
+  --color-brand-purple-900: #2E1065;
+  --color-brand-purple-800: #4C1D95;
+  --color-brand-purple-700: #5B21B6;
+  --color-brand-purple-100: #F3EEFF;
+  --color-brand-purple-50: #FAF8FF;
+
+  --color-brand-orange-600: #EA580C;
+  --color-brand-orange-500: #F97316;
+  --color-brand-orange-100: #FFEDD5;
+
+  --color-brand-yellow-500: #EAB308;
+  --color-brand-yellow-400: #FACC15;
+  --color-brand-yellow-100: #FEF9C3;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
